@@ -22,19 +22,20 @@ pip install -r requirements.txt
 │   │   ├── conducb_results_sachs_5runs_500rounds_17_21_10_51.png       # UCB results figure for 'sachs'
 │   │   ├── condts_results_asia_5runs_500rounds_17_21_47_16.png         # Thompson results figure for 'asia'
 │   │   ├── condts_results_sachs_5runs_500rounds_17_21_47_16.png        # Thompson results figure for 'sachs'
-│   │   ├── mGISS_fractions_histograms.png                              # Histogram summarizing mGISS fractions
+│   │   ├── mGISS_fractions_histograms.png                              # Histogram summarizing mGISS fractions for Random Graphs
+│   │   ├── mGISS_realworld_fractions.png                               # Histogram summarizing mGISS fractions for Real-World Graphs
 │   │   ├── comparison_ucb_vs_thompson_asia_5runs_500rounds.png         # Combined comparison figure
 │   │   ├── comparison_ucb_vs_thompson_sachs_5runs_500rounds.png        # Combined comparison figure
 │   │   ├── comparison_ucb_vs_thompson_alarm_5runs_500rounds.png        # Combined comparison figure
-│   ├── mgiss_for_random_graphs.py                                      # Script: evaluate C4 on random graphs
-│   ├── mgiss_for_real_world_graphs.py                                  # Script: evaluate C4 on bnlearn real-world models
+│   ├── mgiss_for_random_graphs.py                                      # Evaluate C4 on random graphs
+│   ├── mgiss_for_real_world_graphs.py                                  # Evaluate C4 on bnlearn real-world models
 │   ├── run_cond_int_ucb_on_bnlearn_datasets.py                         # Run Conditional Intervention UCB on bnlearn datasets
 │   ├── run_cond_int_thompson_on_bnlearn_datasets.py                    # Run Conditional Intervention Thompson on bnlearn datasets
 │   ├── compare_ucb_vs_thompson.py                                      # Compare both algorithms and produce summary plots
 ├── Pipfile                                                             # Pipenv manifest (optional)
 ├── Pipfile.lock                                                        # Locked pipenv dependencies
-├── requirements_dev.txt                                                 # Dev/test dependencies
-└── requirements.txt                                                     # Runtime dependencies
+├── requirements_dev.txt                                                # Dev/test dependencies
+└── requirements.txt                                                    # Runtime dependencies
 ```
 
 ## Key Features

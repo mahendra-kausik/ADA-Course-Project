@@ -1,4 +1,5 @@
 import matplotlib.pyplot as plt
+import os
 import networkx as nx
 from pgmpy.utils import get_example_model
 
@@ -145,4 +146,10 @@ plt.grid(color="gray", linestyle="-", linewidth=0.5, alpha=0.7)
 
 
 plt.subplots_adjust(bottom=0.2)  # Increase space at the bottom
+
+# Ensure Images directory exists and save the figure
+os.makedirs(os.path.join(os.getcwd(), "Images"), exist_ok=True)
+out_path = os.path.join("Images", "mGISS_realworld_fractions.png")
+plt.savefig(out_path, dpi=300, bbox_inches="tight")
+print(f"Saved figure to {out_path}")
 plt.show()
