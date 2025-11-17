@@ -12,12 +12,7 @@ from _utils import generate_dag, get_dag_leaves, get_node_with_most_ancestors
 
 N_GRAPHS = 1000
 N_NODES_LST = [20, 100, 300, 500]
-# N_NODES_LST = [10, 10, 10, 10]
 DEGREES = [2, 5, 8, 11]
-
-# N_GRAPHS = 100  # Instead of 1000
-# N_NODES_LST = [20, 100]  # Just 2 sizes
-# DEGREES = [2, 5]  # Just 2 degrees
 
 def generate_hist_of_mGISS_fractions(
     n_nodes, expected_degree, n_graphs=N_GRAPHS, num_bins=20

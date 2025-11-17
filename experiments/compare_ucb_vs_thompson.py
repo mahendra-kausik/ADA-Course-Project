@@ -21,7 +21,7 @@ from _utils import most_common_list_element
 
 logger.setLevel(logging.ERROR)
 
-MAX_WORKERS = 8
+MAX_WORKERS = 2
 
 # Dataset and targets
 DATASETS_TARGETS_DCT = {
@@ -29,7 +29,7 @@ DATASETS_TARGETS_DCT = {
 }
 
 N_RUNS = 5
-N_ROUNDS = 2000
+N_ROUNDS = 500
 
 
 def generate_reward_converter(bn, target):
@@ -65,10 +65,10 @@ def single_run(
     algorithm_instance,
     method_name: str,
 ):
-    # Run the algorithm and return the history. Avoid printing here because
-    # this function is executed inside worker processes (ProcessPoolExecutor)
-    # where stdout may be buffered or interleaved with progress bars.
+    print(f"\n==Run {run_number}/{N_RUNS} for {dataset} [{method_name}]==")
     history = algorithm_instance.run(N_ROUNDS)
+    print(f"Total Reward: {sum(history['observed_rewards'])}")
+    print(f"Cumulative Regret: {history['cumulative_regrets'][-1]}")
     return history
 
 
@@ -93,13 +93,7 @@ if __name__ == "__main__":
                 for run in range(N_RUNS)
             ]
             for future in concurrent.futures.as_completed(futures):
-                h = future.result()
-                histories_ucb_bf.append(h)
-                try:
-                    print(f"Total Reward: {sum(h['observed_rewards'])}")
-                    print(f"Cumulative Regret: {h['cumulative_regrets'][-1]}")
-                except Exception:
-                    pass
+                histories_ucb_bf.append(future.result())
 
         del mab_ucb_bf, cond_ucb_bf
 
@@ -118,13 +112,7 @@ if __name__ == "__main__":
                 for run in range(N_RUNS)
             ]
             for future in concurrent.futures.as_completed(futures):
-                h = future.result()
-                histories_ucb_mgiss.append(h)
-                try:
-                    print(f"Total Reward: {sum(h['observed_rewards'])}")
-                    print(f"Cumulative Regret: {h['cumulative_regrets'][-1]}")
-                except Exception:
-                    pass
+                histories_ucb_mgiss.append(future.result())
 
         del mab_ucb_mgiss, cond_ucb_mgiss
 
@@ -140,13 +128,7 @@ if __name__ == "__main__":
                 for run in range(N_RUNS)
             ]
             for future in concurrent.futures.as_completed(futures):
-                h = future.result()
-                histories_ts_bf.append(h)
-                try:
-                    print(f"Total Reward: {sum(h['observed_rewards'])}")
-                    print(f"Cumulative Regret: {h['cumulative_regrets'][-1]}")
-                except Exception:
-                    pass
+                histories_ts_bf.append(future.result())
 
         del mab_ts_bf, cond_ts_bf
 
@@ -164,13 +146,7 @@ if __name__ == "__main__":
                 for run in range(N_RUNS)
             ]
             for future in concurrent.futures.as_completed(futures):
-                h = future.result()
-                histories_ts_mgiss.append(h)
-                try:
-                    print(f"Total Reward: {sum(h['observed_rewards'])}")
-                    print(f"Cumulative Regret: {h['cumulative_regrets'][-1]}")
-                except Exception:
-                    pass
+                histories_ts_mgiss.append(future.result())
 
         del mab_ts_mgiss, cond_ts_mgiss
 

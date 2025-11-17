@@ -3,7 +3,6 @@ import networkx as nx
 from pgmpy.utils import get_example_model
 
 from _c4_algo import C4_on_target
-from _railway_data_to_dag import dag_from_railway_data
 from _utils import get_node_with_most_ancestors, round_2_or_until_nonzero
 
 # All discrete and Gaussian models in bnlearn
@@ -31,14 +30,6 @@ MODELS = [
     "munin2",
     "munin3",
 ]
-
-
-# # All discrete and Gaussian models in bnlearn
-# MODELS = [
-#     "sachs",
-#     "child",
-#     "asia",
-# ]
 
 fractions: dict[str, float] = {}
 n_nodes: list[int] = []
@@ -88,35 +79,6 @@ for model_name in MODELS:
         n_mgiss += [0]
         n_target_ancestors += [0]
 
-# Add railway model
-
-model_name = "railway"
-MODELS += [model_name]
-graph = dag_from_railway_data(".\\data\\railway_data.csv")
-
-# Find the node with the most ancestors
-Y, Y_ancestors_count = get_node_with_most_ancestors(graph, no_single_children=True)
-
-# Apply the C4 algorithm
-mgiss = C4_on_target(graph, Y)
-
-# Store fraction
-fraction = len(mgiss) / (
-    Y_ancestors_count
-)  # Note that nx.ancestors contains PROPER ancestors (no need to subract 1)
-
-print(model_name, Y, mgiss, fraction)
-
-avg_degree = round_2_or_until_nonzero(
-    sum([graph.degree(node) for node in graph.nodes]) / len(graph.nodes)
-)
-
-fractions[model_name] = fraction
-n_nodes += [len(graph.nodes)]
-avg_degrees += [avg_degree]
-n_mgiss += [len(mgiss)]
-n_target_ancestors += [Y_ancestors_count]
-
 # Sort according to n_nodes
 # Get the indices of the sorted order of n_nodes
 sorted_indices = sorted(range(len(n_nodes)), key=lambda i: n_nodes[i])
@@ -144,7 +106,7 @@ bars = plt.bar(
 )
 plt.title("Fraction of Nodes Outputted by C4 for Each Model")
 plt.xlabel("Model name (number of nodes, average degree)")
-plt.ylabel("Fraction $|$mGISS$|$ / $|$An$(Y)$-$\{Y\}|$ ")
+plt.ylabel(r"Fraction $|$mGISS$|$ / $|$An$(Y)$-$\{Y\}|$ ")
 
 # x-ticks will be labeled with the model names and numbers of nodes
 # Create list with "<model> (<n_nodes_for_this_model>)"

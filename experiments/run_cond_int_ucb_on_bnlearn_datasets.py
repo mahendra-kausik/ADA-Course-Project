@@ -20,8 +20,6 @@ MAX_WORKERS = 2  # For parallelization (LOCAL)
 DATASETS_TARGETS_DCT = {
     "asia": "dysp",
     "sachs": "Akt",
-    "child": "LowerBodyO2",
-    "pathfinder": "F70",
 }
 
 # # Uncomment to check that chosen targets are indeed nodes with most ancestors
@@ -32,13 +30,8 @@ DATASETS_TARGETS_DCT = {
 #     print(name, chosen, target)
 
 N_RUNS = 5  # graphs will average over the N_RUNS runs.
-# N_RUNS = 500  # graphs will average over the N_RUNS runs.
-# N_RUNS = 2  # graphs will average over the N_RUNS runs.
 
-# N_ROUNDS = 2000  # number of rounds in each run (SMALLER datasets)
-# N_ROUNDS = 50000  # number of rounds in each run (LARGER datasets)
-# N_ROUNDS = 5000  # number of rounds in each run (LARGER datasets)
-N_ROUNDS = 100  # number of rounds in each run
+N_ROUNDS = 500  # number of rounds in each run
 
 
 def generate_reward_converter(bn, target):
@@ -81,35 +74,40 @@ for name, target in DATASETS_TARGETS_DCT.items():
 del bn  # Free up memory
 
 
+def single_run(
+    run_number,
+    N_RUNS,
+    dataset,
+    target,
+    N_ROUNDS,
+    cond_ucb_instance,
+    node_selection_method: str,
+):
+    """Top-level worker function used by ProcessPoolExecutor.
+
+    Must be at module scope so it can be pickled on Windows (spawn).
+    """
+    assert node_selection_method in ("bf", "mgiss")
+    print(
+        f"\n\n==Run {run_number}/{N_RUNS} for dataset {dataset} and target {target} [{node_selection_method}]=="  # noqa
+    )
+
+    results = {}
+
+    history = cond_ucb_instance.run(N_ROUNDS)
+    print("Total Reward:", sum(history["observed_rewards"]))
+    print("Cumulative Regret:", history["cumulative_regrets"][-1])
+    results[node_selection_method] = history
+
+    return results
+
+
 if __name__ == "__main__":
     for name, target in DATASETS_TARGETS_DCT.items():
         print(f"\n\n=== Dataset: {name}; Target: {target}===")
         bn = get_example_model(name)
 
-        # reward_converter = generate_reward_converter(bn, target)
-
-        def single_run(
-            run_number,
-            N_RUNS,
-            dataset,
-            target,
-            N_ROUNDS,
-            cond_ucb_instance,
-            node_selection_method: str,
-        ):
-            assert node_selection_method in ("bf", "mgiss")
-            print(
-                f"\n\n==Run {run_number}/{N_RUNS} for dataset {dataset} and target {target} [{node_selection_method}]=="  # noqa
-            )
-
-            results = {}
-
-            history = cond_ucb_instance.run(N_ROUNDS)
-            print("Total Reward:", sum(history["observed_rewards"]))
-            print("Cumulative Regret:", history["cumulative_regrets"][-1])
-            results[node_selection_method] = history
-
-            return results
+        # Use module-level `single_run` defined above (picklable for ProcessPoolExecutor)
 
         # === Brute-Force ===
         print("\nCreating cond int mab using brute force")
