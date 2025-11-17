@@ -1,6 +1,6 @@
 # test_c4_algo.py
 import networkx as nx
-from pgmpy.models import DiscreteBayesianNetwork
+from pgmpy.models import BayesianNetwork
 from _c4_algo import C4, C4_on_target
 from typing import Set, Any
 
@@ -93,7 +93,7 @@ def test_empty_U():
 def test_with_pgmpy_bn_and_C4_on_target():
     # small BN: X -> A1, X -> A2, A1 -> Y, A2 -> Y
     edges = [('X', 'A1'), ('X', 'A2'), ('A1', 'Y'), ('A2', 'Y')]
-    bn = DiscreteBayesianNetwork(edges)
+    bn = BayesianNetwork(edges)
     mGISS = C4_on_target(bn, 'Y')
     # parents of Y are A1,A2
     assert 'A1' in mGISS and 'A2' in mGISS and 'X' in mGISS

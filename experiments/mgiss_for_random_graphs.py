@@ -4,7 +4,7 @@ import matplotlib.pyplot as plt
 import networkx as nx
 import numpy as np
 from networkx import DiGraph
-from pgmpy.models import DiscreteBayesianNetwork
+from pgmpy.models import BayesianNetwork
 from tqdm import tqdm
 
 from _c4_algo import C4_on_target
@@ -31,7 +31,7 @@ def generate_hist_of_mGISS_fractions(
         Y, Y_ancestors_count = get_node_with_most_ancestors(dag)
 
         # Find mGISS for dag w.r.t. Y
-        bn = DiscreteBayesianNetwork(dag.edges)
+        bn = BayesianNetwork(dag.edges)
         mGISS: set = C4_on_target(bn, Y)
         fraction = len(mGISS) / (
             Y_ancestors_count

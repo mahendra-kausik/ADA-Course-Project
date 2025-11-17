@@ -2,7 +2,7 @@ import copy
 from typing import Any, Set
 
 import networkx as nx
-from pgmpy.models import DiscreteBayesianNetwork
+from pgmpy.models import BayesianNetwork
 
 
 def C4(G: nx.DiGraph, U: Set) -> Set:
@@ -36,7 +36,7 @@ def C4(G: nx.DiGraph, U: Set) -> Set:
     return S
 
 
-def C4_on_target(bn: DiscreteBayesianNetwork, target: Any):
+def C4_on_target(bn: BayesianNetwork, target: Any):
     """Apply C4 on (graph of bn, Pa(target))."""
     Pa_Y = bn.predecessors(target)
     digraph: nx.DiGraph = bn.to_directed()
