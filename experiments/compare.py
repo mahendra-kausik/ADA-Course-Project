@@ -1,5 +1,5 @@
 """
-Compare UCB vs Thompson Sampling on bnlearn datasets.
+Compare MAB algorithms on bnlearn datasets.
 Tests both algorithms with brute-force and mGISS search spaces.
 """
 
@@ -17,6 +17,8 @@ from _c4_algo import C4_on_target
 from _cond_int_cbn_mab import CondIntCBN_MAB
 from _cond_int_thompson import CondIntThompson
 from _cond_int_ucb import CondIntUCB
+from _cond_int_exp3 import CondIntEXP3
+from _cond_int_linucb import CondIntLinUCB
 from _utils import most_common_list_element
 
 logger.setLevel(logging.ERROR)
@@ -25,7 +27,9 @@ MAX_WORKERS = 2
 
 # Dataset and targets
 DATASETS_TARGETS_DCT = {
-    "alarm": "PVSAT",            # PVSat - pulmonary venous oxygen saturation
+    # "asia": "dysp",
+    "sachs": "Akt",
+    # "alarm": "PVSAT",            # PVSat - pulmonary venous oxygen saturation
 }
 
 N_RUNS = 5
@@ -150,11 +154,83 @@ if __name__ == "__main__":
 
         del mab_ts_mgiss, cond_ts_mgiss
 
+        # === EXP3 Brute-Force ===
+        print("\n--- EXP3 Brute-Force ---")
+        mab_exp3_bf = CondIntCBN_MAB(bn, target=target, verbose_search_space=True)
+        cond_exp3_bf = CondIntEXP3(mab_exp3_bf, reward_to_float_converter=reward_converters[name])
+
+        histories_exp3_bf = []
+        with concurrent.futures.ProcessPoolExecutor(max_workers=MAX_WORKERS) as executor:
+            futures = [
+                executor.submit(single_run, run, N_RUNS, name, target, N_ROUNDS, cond_exp3_bf, "EXP3-BF")
+                for run in range(N_RUNS)
+            ]
+            for future in concurrent.futures.as_completed(futures):
+                histories_exp3_bf.append(future.result())
+
+        del mab_exp3_bf, cond_exp3_bf
+
+        # === EXP3 mGISS ===
+        print("\n--- EXP3 mGISS ---")
+        mab_exp3_mgiss = CondIntCBN_MAB(
+            bn, target=target, search_space_reduction_func=C4_on_target, verbose_search_space=True
+        )
+        cond_exp3_mgiss = CondIntEXP3(mab_exp3_mgiss, reward_to_float_converter=reward_converters[name])
+
+        histories_exp3_mgiss = []
+        with concurrent.futures.ProcessPoolExecutor(max_workers=MAX_WORKERS) as executor:
+            futures = [
+                executor.submit(single_run, run, N_RUNS, name, target, N_ROUNDS, cond_exp3_mgiss, "EXP3-mGISS")
+                for run in range(N_RUNS)
+            ]
+            for future in concurrent.futures.as_completed(futures):
+                histories_exp3_mgiss.append(future.result())
+
+        del mab_exp3_mgiss, cond_exp3_mgiss
+
+        # === LinUCB Brute-Force ===
+        print("\n--- LinUCB Brute-Force ---")
+        mab_lin_bf = CondIntCBN_MAB(bn, target=target, verbose_search_space=True)
+        cond_lin_bf = CondIntLinUCB(mab_lin_bf, reward_to_float_converter=reward_converters[name])
+
+        histories_lin_bf = []
+        with concurrent.futures.ProcessPoolExecutor(max_workers=MAX_WORKERS) as executor:
+            futures = [
+                executor.submit(single_run, run, N_RUNS, name, target, N_ROUNDS, cond_lin_bf, "LinUCB-BF")
+                for run in range(N_RUNS)
+            ]
+            for future in concurrent.futures.as_completed(futures):
+                histories_lin_bf.append(future.result())
+
+        del mab_lin_bf, cond_lin_bf
+
+        # === LinUCB mGISS ===
+        print("\n--- LinUCB mGISS ---")
+        mab_lin_mgiss = CondIntCBN_MAB(
+            bn, target=target, search_space_reduction_func=C4_on_target, verbose_search_space=True
+        )
+        cond_lin_mgiss = CondIntLinUCB(mab_lin_mgiss, reward_to_float_converter=reward_converters[name])
+
+        histories_lin_mgiss = []
+        with concurrent.futures.ProcessPoolExecutor(max_workers=MAX_WORKERS) as executor:
+            futures = [
+                executor.submit(single_run, run, N_RUNS, name, target, N_ROUNDS, cond_lin_mgiss, "LinUCB-mGISS")
+                for run in range(N_RUNS)
+            ]
+            for future in concurrent.futures.as_completed(futures):
+                histories_lin_mgiss.append(future.result())
+
+        del mab_lin_mgiss, cond_lin_mgiss
+
         # === Compute Averages ===
         avg_regrets_ucb_bf = np.mean([h["cumulative_regrets"] for h in histories_ucb_bf], axis=0)
         avg_regrets_ucb_mgiss = np.mean([h["cumulative_regrets"] for h in histories_ucb_mgiss], axis=0)
         avg_regrets_ts_bf = np.mean([h["cumulative_regrets"] for h in histories_ts_bf], axis=0)
         avg_regrets_ts_mgiss = np.mean([h["cumulative_regrets"] for h in histories_ts_mgiss], axis=0)
+        avg_regrets_exp3_bf = np.mean([h["cumulative_regrets"] for h in histories_exp3_bf], axis=0)
+        avg_regrets_exp3_mgiss = np.mean([h["cumulative_regrets"] for h in histories_exp3_mgiss], axis=0)
+        avg_regrets_lin_bf = np.mean([h["cumulative_regrets"] for h in histories_lin_bf], axis=0)
+        avg_regrets_lin_mgiss = np.mean([h["cumulative_regrets"] for h in histories_lin_mgiss], axis=0)
 
         mGISS_fraction = round(n_nodes_mgiss / n_nodes_bf, 2)
 
@@ -164,6 +240,10 @@ if __name__ == "__main__":
         plt.plot(avg_regrets_ucb_mgiss, label=f"UCB mGISS (fraction: {mGISS_fraction})", color="darkred", linestyle="--")
         plt.plot(avg_regrets_ts_bf, label=f"Thompson BF ({n_nodes_bf} nodes)", color="blue", linestyle="-")
         plt.plot(avg_regrets_ts_mgiss, label=f"Thompson mGISS (fraction: {mGISS_fraction})", color="darkblue", linestyle="--")
+        plt.plot(avg_regrets_exp3_bf, label=f"EXP3 BF ({n_nodes_bf} nodes)", color="green", linestyle="-")
+        plt.plot(avg_regrets_exp3_mgiss, label=f"EXP3 mGISS (fraction: {mGISS_fraction})", color="darkgreen", linestyle="--")
+        plt.plot(avg_regrets_lin_bf, label=f"LinUCB BF ({n_nodes_bf} nodes)", color="purple", linestyle="-")
+        plt.plot(avg_regrets_lin_mgiss, label=f"LinUCB mGISS (fraction: {mGISS_fraction})", color="magenta", linestyle="--")
         
         plt.title(f"Cumulative Regret: {name} dataset ({len(bn.nodes)} nodes), target='{target}'")
         plt.xlabel("Rounds")
@@ -173,8 +253,8 @@ if __name__ == "__main__":
         plt.tight_layout()
         
         # Save
-        plt.savefig(f"Images/comparison_ucb_vs_thompson_{name}_{N_RUNS}runs_{N_ROUNDS}rounds.png", dpi=300)
-        print(f"\nPlot saved to Images/comparison_ucb_vs_thompson_{name}_{N_RUNS}runs_{N_ROUNDS}rounds.png")
+        plt.savefig(f"Images/compare_{name}_{N_RUNS}runs_{N_ROUNDS}rounds.png", dpi=300)
+        print(f"\nPlot saved to Images/compare_{name}_{N_RUNS}runs_{N_ROUNDS}rounds.png")
         
         try:
             plt.show()
@@ -187,5 +267,9 @@ if __name__ == "__main__":
         print(f"  UCB mGISS final regret: {avg_regrets_ucb_mgiss[-1]:.2f}")
         print(f"  Thompson BF final regret: {avg_regrets_ts_bf[-1]:.2f}")
         print(f"  Thompson mGISS final regret: {avg_regrets_ts_mgiss[-1]:.2f}")
+        print(f"  EXP3 BF final regret: {avg_regrets_exp3_bf[-1]:.2f}")
+        print(f"  EXP3 mGISS final regret: {avg_regrets_exp3_mgiss[-1]:.2f}")
+        print(f"  LinUCB BF final regret: {avg_regrets_lin_bf[-1]:.2f}")
+        print(f"  LinUCB mGISS final regret: {avg_regrets_lin_mgiss[-1]:.2f}")
         print(f"  mGISS fraction: {mGISS_fraction}")
         print('='*60)

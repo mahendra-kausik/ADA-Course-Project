@@ -283,7 +283,7 @@ if __name__ == "__main__":
 
         # Create a figure with two subplots (1 row, 2 columns)
         fig, axs = plt.subplots(2, 1, figsize=(4, 6))  # Adjust figure size as needed
-        fig.suptitle(f"{name} dataset ({len(bn.nodes)} nodes) with target '{target}'")
+        fig.suptitle(f"{name} dataset ({len(bn.nodes)} nodes) with target '{target}' - UCB")
 
         # First subplot: Cumulative Regret Curves
         # axs[0].set_title(
